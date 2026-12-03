@@ -3,12 +3,11 @@ apply plugin: 'com.android.application'
 android {
     namespace 'com.jamali.esteghfar70'
     compileSdkVersion 37
-    buildToolsVersion "34.0.0"
 
     defaultConfig {
         applicationId "com.jamali.esteghfar70"
         minSdkVersion 23
-        targetSdkVersion 36
+        targetSdkVersion 37
         versionCode 13
         versionName "1.4.0"
     }
@@ -59,7 +58,6 @@ dependencies {
     // --- UI & Material Design ---
     implementation libs.material
     implementation libs.core
-    implementation libs.calligraphy
 
     // --- Image Loading ---
     implementation libs.glide // نسخه اصلاح شده (5.0.5 هنوز رسمی نیست)
