@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.widget.ImageView;
 import android.widget.Toast;
 
+import com.jamali.esteghfar70.Kernel.Activity.BaseActivity;
 import com.jamali.esteghfar70.Kernel.Controller.Module.Glide.Glide_module;
 import com.jamali.esteghfar70.Kernel.Helper.FileManager;
 import com.jamali.esteghfar70.R;
@@ -25,6 +26,7 @@ public class SplashActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
+        BaseActivity.applySystemBarInsets(this);
 
         timer();
         animLogo();

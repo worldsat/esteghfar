@@ -21,9 +21,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
-import android.view.Window;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -31,12 +29,9 @@ import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
-import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.media.app.NotificationCompat.MediaStyle;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -60,6 +55,7 @@ public class ShowMiddleActivity extends BaseActivity {
     private static final String PREF_NAME = "RecyclerViewPrefs";
     private static final String KEY_SAVED_POSITION = "saved_position";
     private static final String PREF_TOKEN = "Token";
+    private static final String KEY_LAUNCH_COUNT = "launchCount";
     private static final String CHANNEL_ID = "media_playback_channel";
     private static final String ACTION_PLAY = "action_play";
     private static final String ACTION_PAUSE = "action_pause";
@@ -73,7 +69,6 @@ public class ShowMiddleActivity extends BaseActivity {
     private SeekBar seekBar;
     private Switch switch1;
     private View viewtop, viewBottom;
-    private LinearLayout controlLayout; // نام‌گذاری بهتر برای linearLayout
 
     // --- Logic & Data ---
     private RecyclerView.Adapter adapter;
@@ -148,7 +143,7 @@ public class ShowMiddleActivity extends BaseActivity {
         sp = getApplicationContext().getSharedPreferences(PREF_TOKEN, 0);
 
         initViews();
-        setupEdgeToEdgeUI();
+        getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         checkPermissions();
         setupBackPressHandler();
         setupNotificationSystem();
@@ -157,7 +152,9 @@ public class ShowMiddleActivity extends BaseActivity {
         restoreSavedPosition();
         setupTranslatorSwitch();
         setupSettingsButton();
-        checkBazaarRate();
+        if (savedInstanceState == null) {
+            checkBazaarRate();
+        }
     }
 
     // --- Initialization Methods ---
@@ -173,36 +170,6 @@ public class ShowMiddleActivity extends BaseActivity {
         mainTitleTxt = findViewById(R.id.mainTitleTxt);
         viewtop = findViewById(R.id.viewtop);
         viewBottom = findViewById(R.id.viewBottom);
-        controlLayout = findViewById(R.id.linearLayout);
-    }
-
-    private void setupEdgeToEdgeUI() {
-        // تنظیم شفافیت نوارها
-        Window window = getWindow();
-        window.getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-        );
-        window.setStatusBarColor(Color.TRANSPARENT);
-        window.setNavigationBarColor(Color.TRANSPARENT);
-        window.getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-
-        // اعمال Padding داینامیک
-        ViewCompat.setOnApplyWindowInsetsListener(controlLayout, (v, insets) -> {
-            androidx.core.graphics.Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) v.getLayoutParams();
-            params.bottomMargin = systemBars.bottom;
-            v.setLayoutParams(params);
-            return insets;
-        });
-
-        ViewCompat.setOnApplyWindowInsetsListener(viewtop, (v, insets) -> {
-            androidx.core.graphics.Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.getLayoutParams().height = systemBars.top;
-            v.setLayoutParams(v.getLayoutParams());
-            return insets;
-        });
     }
 
     private void checkPermissions() {
@@ -367,16 +334,25 @@ public class ShowMiddleActivity extends BaseActivity {
     // --- Feature Methods ---
 
     private void checkBazaarRate() {
-        if (!sp.getBoolean("isRated", false)) {
-            try {
-                Intent intent = new Intent(Intent.ACTION_EDIT);
-                intent.setData(Uri.parse("bazaar://details?id=com.jamali.esteghfar70"));
-                intent.setPackage("com.farsitel.bazaar");
-                startActivity(intent);
-                sp.edit().putBoolean("isRated", true).apply();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+        if (sp.getBoolean("isRated", false)) {
+            return;
+        }
+
+        int launchCount = sp.getInt(KEY_LAUNCH_COUNT, 0) + 1;
+        sp.edit().putInt(KEY_LAUNCH_COUNT, launchCount).apply();
+
+        if (launchCount < 2) {
+            return;
+        }
+
+        try {
+            Intent intent = new Intent(Intent.ACTION_EDIT);
+            intent.setData(Uri.parse("bazaar://details?id=com.jamali.esteghfar70"));
+            intent.setPackage("com.farsitel.bazaar");
+            startActivity(intent);
+            sp.edit().putBoolean("isRated", true).apply();
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 

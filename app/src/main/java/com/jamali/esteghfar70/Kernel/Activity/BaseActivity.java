@@ -3,10 +3,15 @@ package com.jamali.esteghfar70.Kernel.Activity;
 import android.content.Context;
 import android.graphics.Color;
 import android.os.Bundle;
-
+import android.view.View;
 import android.widget.ImageView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.afollestad.materialdialogs.MaterialDialog;
 import com.afollestad.materialdialogs.customview.DialogCustomViewExtKt;
@@ -36,6 +41,35 @@ public class BaseActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 //        setContentView(R.layout.activity_base);
+    }
+
+    @Override
+    public void onContentChanged() {
+        super.onContentChanged();
+        applySystemBarInsets(this);
+    }
+
+    public static void applySystemBarInsets(AppCompatActivity activity) {
+        View contentView = activity.findViewById(android.R.id.content);
+        if (contentView == null) {
+            return;
+        }
+
+        contentView.setBackgroundColor(Color.BLACK);
+
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView());
+        insetsController.setAppearanceLightStatusBars(false);
+        insetsController.setAppearanceLightNavigationBars(false);
+
+        ViewCompat.setOnApplyWindowInsetsListener(contentView, (v, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+            );
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+        ViewCompat.requestApplyInsets(contentView);
     }
 
     public MaterialDialog alertWaiting(Context context) {
