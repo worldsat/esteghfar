@@ -9,6 +9,7 @@ import android.widget.ImageView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.afollestad.materialdialogs.MaterialDialog;
+import com.afollestad.materialdialogs.customview.DialogCustomViewExtKt;
 import com.bumptech.glide.Glide;
 import com.jamali.esteghfar70.Kernel.Controller.Controller;
 import com.jamali.esteghfar70.Kernel.Controller.Module.SnakBar.SnakBar;
@@ -39,11 +40,14 @@ public class BaseActivity extends AppCompatActivity {
 
     public MaterialDialog alertWaiting(Context context) {
 
-        MaterialDialog waiting_dialog = new MaterialDialog.Builder(context)
-                .customView(R.layout.alert_waiting, false)
-                .autoDismiss(false)
-                .backgroundColor(Color.parseColor("#01000000"))
-                .build();
+        MaterialDialog waiting_dialog = new MaterialDialog(context, MaterialDialog.getDEFAULT_BEHAVIOR())
+                .noAutoDismiss();
+        DialogCustomViewExtKt.customView(waiting_dialog, R.layout.alert_waiting, null, false, false, false, false);
+        waiting_dialog.getDialogBehavior().setBackgroundColor(
+                waiting_dialog.getView(),
+                Color.parseColor("#01000000"),
+                0f
+        );
 
         ImageView loading_circle = (ImageView) waiting_dialog.findViewById(R.id.loading_circle_alert);
 

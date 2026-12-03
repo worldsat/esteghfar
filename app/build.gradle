@@ -2,7 +2,7 @@ apply plugin: 'com.android.application'
 
 android {
     namespace 'com.jamali.esteghfar70'
-    compileSdkVersion 36
+    compileSdkVersion 37
     buildToolsVersion "34.0.0"
 
     defaultConfig {
@@ -41,36 +41,36 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
-
-    lintOptions {
-        checkReleaseBuilds false
+    lint {
         abortOnError false
+        checkReleaseBuilds false
     }
+
 }
 
 dependencies {
     // --- AndroidX & Core Libraries ---
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation 'androidx.appcompat:appcompat:1.7.1'
-    implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
-    implementation 'androidx.activity:activity:1.12.1'
-    implementation 'androidx.media:media:1.7.1' // ضروری برای نوتیفیکیشن مدیا پلیر
+    implementation libs.androidx.appcompat
+    implementation libs.androidx.constraintlayout
+    implementation libs.androidx.activity
+    implementation libs.androidx.media // ضروری برای نوتیفیکیشن مدیا پلیر
 
     // --- UI & Material Design ---
-    implementation 'com.google.android.material:material:1.13.0'
-    implementation 'com.afollestad.material-dialogs:core:0.9.6.0'
-    implementation 'uk.co.chrisjenx:calligraphy:2.3.0'
+    implementation libs.material
+    implementation libs.core
+    implementation libs.calligraphy
 
     // --- Image Loading ---
-    implementation 'com.github.bumptech.glide:glide:5.0.5' // نسخه اصلاح شده (5.0.5 هنوز رسمی نیست)
+    implementation libs.glide // نسخه اصلاح شده (5.0.5 هنوز رسمی نیست)
 
     // --- Networking & Data ---
-    implementation 'com.android.volley:volley:1.2.1'
-    implementation 'com.squareup.okhttp3:okhttp:5.3.2' // نسخه اصلاح شده (5.3.2 وجود ندارد)
-    implementation 'com.google.code.gson:gson:2.13.2' // آخرین نسخه پایدار
+    implementation libs.volley
+    implementation libs.okhttp // نسخه اصلاح شده (5.3.2 وجود ندارد)
+    implementation libs.gson // آخرین نسخه پایدار
 
     // --- Utilities ---
-    implementation 'commons-io:commons-io:2.21.0'
-    implementation 'org.apache.commons:commons-lang3:3.20.0'
-    implementation 'com.google.guava:guava:33.5.0-android'
+    implementation libs.commons.io
+    implementation libs.commons.lang3
+    implementation libs.guava
 }
